@@ -1,0 +1,17 @@
+[project]
+name = "incident-system"
+version = "0.1.0"
+description = "Система регистрации и обработки технологических инцидентов"
+requires-python = ">=3.11"
+dependencies = [
+    "sqlalchemy>=2.0",
+    "psycopg2-binary>=2.9",
+    "python-dotenv>=1.0",
+]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
