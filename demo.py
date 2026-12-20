@@ -1,6 +1,7 @@
 from datetime import datetime, timezone
 
 from sqlalchemy.orm import Session
+from sqlalchemy import select, func
 
 from incident_system.db.connection import engine
 from incident_system.repositories.user_repo import UserRepository
@@ -8,6 +9,7 @@ from incident_system.repositories.equipment_repo import EquipmentRepository
 from incident_system.repositories.incident_repo import IncidentRepository
 from incident_system.repositories.incident_assignee_repo import IncidentAssigneeRepository
 from incident_system.repositories.comment_repo import CommentRepository
+from incident_system.db.models import *
 
 
 def main():
@@ -26,7 +28,7 @@ def main():
 
 
         incident = incidents.create(
-            number="INC-002",
+            number="INC-025",
             equipment_id=pump.id,
             author_id=operator.id,
             title="Останов насоса Н-101",
@@ -38,6 +40,8 @@ def main():
             detected_at=datetime.now(timezone.utc),
         )
 
+
+        print("Создан инцидент:",vars(incident))
         print("Создан инцидент:", incident.number)
         print("Название:", incident.title)
 
@@ -50,12 +54,7 @@ def main():
 
         print("Назначен основной исполнитель:", assignment1.user.full_name)
 
-        assignment2 = assignees.create(
-            incident_id=incident.id,
-            user_id=engineer2.id,
-        )
 
-        print("Назначен соисполнитель:", assignment2.user.full_name)
 
 
         incidents.update(
@@ -106,6 +105,12 @@ def main():
             "Временный комментарий удалён:",
             comments.get_by_id(temporary_comment_id) is None,
         )
+        
+   
+
+        incidents.update_status(incident,"resolved",)
+
+    
 
 
         session.commit()
@@ -146,6 +151,21 @@ def main():
             equipment_id=pump.id,
         ):
             print(item.number, ":", item.title)
+
+
+    
+
+
+
+
+
+
+    
+
+                  
+
+       
+
 
 
 if __name__ == "__main__":

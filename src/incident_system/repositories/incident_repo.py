@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import datetime, timezone
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -108,3 +108,52 @@ class IncidentRepository:
     def delete(self, incident: Incident) -> None:
         self.session.delete(incident)
         self.session.flush()
+
+
+
+
+
+    def update_status(
+        self,
+        incident: Incident,
+        new_status: str,
+    ) -> Incident:
+        allowed_transitions = {
+            "new": {"in_progress", "cancelled"},
+            "in_progress": {"resolved", "cancelled"},
+            "resolved": {"closed"},
+            "closed": set(),
+            "cancelled": set(),
+        }
+
+        if new_status == incident.status:
+            return incident
+
+        all_statuses = {
+            "new",
+            "in_progress",
+            "resolved",
+            "closed",
+            "cancelled",
+        }
+
+        if new_status not in all_statuses:
+            raise ValueError(f"Недопустимый статус: {new_status}")
+
+        if new_status not in allowed_transitions[incident.status]:
+            raise ValueError(
+                f"Нельзя изменить статус "
+                f"с '{incident.status}' на '{new_status}'"
+            )
+
+        incident.status = new_status
+
+        if new_status == "resolved":
+            incident.resolved_at = datetime.now(timezone.utc)
+
+        elif new_status == "closed":
+            incident.closed_at = datetime.now(timezone.utc)
+
+        self.session.flush()
+
+        return incident

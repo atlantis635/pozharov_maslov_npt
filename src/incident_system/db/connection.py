@@ -1,8 +1,9 @@
-import os
-
-from dotenv import load_dotenv
 from sqlalchemy import create_engine
 
-load_dotenv(".env")
+from incident_system.config import settings
 
-engine = create_engine(os.environ["DATABASE_URL"])
+
+engine = create_engine(
+    settings.database_url,
+    pool_pre_ping=True,
+)
