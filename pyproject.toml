@@ -15,6 +15,8 @@ dependencies = [
     "grpcio>=1.85.1",
     "grpcio-tools>=1.85.1",
     "protobuf>=7.36.2",
+    "aio-pika>=9.5",
+    "websockets>=15.0",
 ]
 
 [build-system]
