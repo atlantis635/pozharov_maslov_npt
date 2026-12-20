@@ -24,8 +24,6 @@ class IncidentCreate(BaseModel):
     description: str = Field(min_length=1)
     category: Category
     impact: Impact
-    priority: Priority
-    priority_reason: str = Field(min_length=1)
     detected_at: datetime
 
 
