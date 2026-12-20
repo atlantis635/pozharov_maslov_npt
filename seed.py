@@ -3,6 +3,7 @@ from sqlalchemy.orm import Session
 from incident_system.db.connection import engine
 from incident_system.repositories.user_repo import UserRepository
 from incident_system.repositories.equipment_repo import EquipmentRepository
+from incident_system.security import hash_password
 
 
 def main():
@@ -12,19 +13,38 @@ def main():
 
 
         user_data = [
-            ("operator@example.com", "Иван Петров", "operator"),
-            ("engineer1@example.com", "Иван Смирнов", "engineer"),
-            ("engineer2@example.com", "Сергей Иванов", "engineer"),
+            (
+                "operator@example.com",
+                "Иван Петров",
+                "operator",
+                "operator123",
+            ),
+            (
+                "engineer1@example.com",
+                "Иван Смирнов",
+                "engineer",
+                "engineer123",
+            ),
+            (
+                "engineer2@example.com",
+                "Сергей Иванов",
+                "engineer",
+                "engineer123",
+            ),
         ]
 
-        for email, full_name, role in user_data:
-            if users.get_by_email(email) is None:
-                users.create(
+        for email, full_name, role, password in user_data:
+            user = users.get_by_email(email)
+
+            if user is None:
+                user = users.create(
                     email=email,
-                    password_hash="not_used_in_lr1",
+                    password_hash=hash_password(password),
                     full_name=full_name,
                     role=role,
                 )
+            else:
+                user.password_hash = hash_password(password)
 
 
         equipment_data = [

@@ -52,6 +52,7 @@ class UserRepository:
         self.session.flush()
 
         return user
+    
 
     def delete(self, user: User) -> None:
         self.session.delete(user)

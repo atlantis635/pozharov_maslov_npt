@@ -59,10 +59,19 @@ class EquipmentRepository:
         self,
         equipment: Equipment,
         name: str,
+        equipment_type: str,
         location: str,
+        criticality: int,
+        is_active: bool,
     ) -> Equipment:
+        if criticality not in (1, 2, 3):
+            raise ValueError("Критичность должна быть от 1 до 3")
+
         equipment.name = name
+        equipment.equipment_type = equipment_type
         equipment.location = location
+        equipment.criticality = criticality
+        equipment.is_active = is_active
 
         self.session.flush()
 
