@@ -17,6 +17,7 @@ from incident_system.repositories.incident_assignee_repo import (
 )
 from incident_system.repositories.incident_repo import IncidentRepository
 from incident_system.grpc_priority.client import calculate_priority
+from incident_system.notifications.publisher import publish_event
 from incident_system.schemas import (
     AssigneeCreate,
     AssigneeOut,
@@ -77,7 +78,7 @@ def get_incident(
     response_model=IncidentOut,
     status_code=status.HTTP_201_CREATED,
 )
-def create_incident(
+async def create_incident(
     data: IncidentCreate,
     session: Session = Depends(get_session),
     current_user: User = Depends(require_operator),
@@ -110,7 +111,13 @@ def create_incident(
             impact=data.impact,
             minutes_since_detection=minutes_since_detection,
         )
-    except grpc.RpcError:
+    except grpc.RpcError as error:
+        if error.code() == grpc.StatusCode.UNIMPLEMENTED:
+            raise HTTPException(
+                        status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+                        detail="Функция не определена",
+                    )
+        
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             detail="Сервис расчёта приоритета недоступен",
@@ -125,6 +132,16 @@ def create_incident(
 
     session.commit()
     session.refresh(incident)
+
+    await publish_event(
+        {
+            "event": "incident_created",
+            "incident_id": incident.id,
+            "number": incident.number,
+            "title": incident.title,
+            "priority": incident.priority,
+        }
+    )
 
     return incident
 

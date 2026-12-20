@@ -24,7 +24,7 @@ def calculate_priority(
 
     print(
         "API Service: получен приоритет",
-        response.priority,
+        response,
     )
 
     return response.priority, response.explanation
