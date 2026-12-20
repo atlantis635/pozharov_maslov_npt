@@ -16,6 +16,7 @@ bearer_scheme = HTTPBearer()
 def get_session() -> Generator[Session, None, None]:
     with Session(engine) as session:
         yield session
+        session.close()
 
 
 def get_user_repository(

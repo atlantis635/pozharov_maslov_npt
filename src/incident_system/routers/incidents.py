@@ -1,3 +1,6 @@
+from datetime import datetime, timezone
+
+import grpc
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 
@@ -8,10 +11,12 @@ from incident_system.dependencies import (
     require_operator,
 )
 from incident_system.repositories.comment_repo import CommentRepository
+from incident_system.repositories.equipment_repo import EquipmentRepository
 from incident_system.repositories.incident_assignee_repo import (
     IncidentAssigneeRepository,
 )
 from incident_system.repositories.incident_repo import IncidentRepository
+from incident_system.grpc_priority.client import calculate_priority
 from incident_system.schemas import (
     AssigneeCreate,
     AssigneeOut,
@@ -77,8 +82,44 @@ def create_incident(
     session: Session = Depends(get_session),
     current_user: User = Depends(require_operator),
 ):
+    equipment = EquipmentRepository(session).get_by_id(data.equipment_id)
+
+    if equipment is None:
+        raise HTTPException(status_code=404, detail="Оборудование не найдено")
+
+    detected_at = data.detected_at
+
+    if detected_at.tzinfo is None:
+        detected_at = detected_at.replace(tzinfo=timezone.utc)
+
+    minutes_since_detection = max(
+        0,
+        int(
+            (
+                datetime.now(timezone.utc)
+                - detected_at.astimezone(timezone.utc)
+            ).total_seconds()
+            // 60
+        ),
+    )
+
+    try:
+        priority, explanation = calculate_priority(
+            incident_category=data.category,
+            equipment_criticality=equipment.criticality,
+            impact=data.impact,
+            minutes_since_detection=minutes_since_detection,
+        )
+    except grpc.RpcError:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Сервис расчёта приоритета недоступен",
+        )
+
     incident = IncidentRepository(session).create(
         author_id=current_user.id,
+        priority=priority,
+        priority_reason=explanation,
         **data.model_dump(),
     )
 

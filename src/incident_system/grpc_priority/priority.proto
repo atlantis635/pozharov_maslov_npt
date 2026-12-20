@@ -1,0 +1,19 @@
+syntax = "proto3";
+
+package incident_priority;
+
+service PriorityService {
+  rpc CalculatePriority (PriorityRequest) returns (PriorityResponse);
+}
+
+message PriorityRequest {
+  string incident_category = 1;
+  int32 equipment_criticality = 2;
+  string impact = 3;
+  int32 minutes_since_detection = 4;
+}
+
+message PriorityResponse {
+  string priority = 1;
+  string explanation = 2;
+}
