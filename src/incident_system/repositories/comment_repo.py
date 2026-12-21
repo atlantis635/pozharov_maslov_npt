@@ -8,6 +8,7 @@ class CommentRepository:
     def __init__(self, session: Session):
         self.session = session
 
+    # Создание комментария.
     def create(
         self,
         incident_id: int,
@@ -49,9 +50,11 @@ class CommentRepository:
 
         return comment
 
+    # Поиск комментария по идентификатору.
     def get_by_id(self, comment_id: int) -> Comment | None:
         return self.session.get(Comment, comment_id)
 
+    # Получение комментариев к инциденту.
     def list_by_incident(self, incident_id: int) -> list[Comment]:
         statement = (
             select(Comment)
@@ -61,6 +64,7 @@ class CommentRepository:
 
         return list(self.session.scalars(statement))
 
+    # Изменение текста комментария.
     def update(self, comment: Comment, body: str) -> Comment:
         body = body.strip()
 
@@ -79,6 +83,7 @@ class CommentRepository:
 
         return comment
 
+    # Удаление комментария.
     def delete(self, comment: Comment) -> None:
         if comment.incident.status in ("closed", "cancelled"):
             raise ValueError(

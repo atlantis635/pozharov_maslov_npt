@@ -1,5 +1,4 @@
 import asyncio
-import json
 import pickle
 
 from websockets.asyncio.client import connect

@@ -33,11 +33,14 @@ class IncidentAssignee(Base):
 
 
 
+# ==================== СВЯЗИ ====================
 
+    # Инцидент, на который назначен инженер.
     incident: Mapped["Incident"] = relationship(
         back_populates="assignments",
     )
 
+    # Назначенный инженер.
     user: Mapped["User"] = relationship(
         back_populates="assignments",
     )

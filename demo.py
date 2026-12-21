@@ -20,12 +20,15 @@ def main():
         assignees = IncidentAssigneeRepository(session)
         comments = CommentRepository(session)
 
+        # ==================== НАЧАЛЬНЫЕ ДАННЫЕ ====================
 
         operator = users.get_by_email("operator@example.com")
         engineer1 = users.get_by_email("engineer1@example.com")
         engineer2 = users.get_by_email("engineer2@example.com")
         pump = equipment.get_by_inventory_number("Н-101")
+        #incident = incidents.get_by_number("INC-003")
 
+        #==================== СОЗДАНИЕ ИНЦИДЕНТА ====================
 
         incident = incidents.create(
             number="INC-025",
@@ -45,6 +48,7 @@ def main():
         print("Создан инцидент:", incident.number)
         print("Название:", incident.title)
 
+        # ==================== НАЗНАЧЕНИЕ ИНЖЕНЕРОВ ====================
 
         assignment1 = assignees.create(
             incident_id=incident.id,
@@ -54,8 +58,14 @@ def main():
 
         print("Назначен основной исполнитель:", assignment1.user.full_name)
 
+        # assignment2 = assignees.create(
+        #     incident_id=incident.id,
+        #     user_id=engineer2.id,
+        # )
 
+        #print("Назначен соисполнитель:", assignment2.user.full_name)
 
+        # ==================== РЕДАКТИРОВАНИЕ ИНЦИДЕНТА ====================
 
         incidents.update(
             incident=incident,
@@ -67,6 +77,7 @@ def main():
         print("Название:", incident.title)
         print("Описание:", incident.description)
 
+        # ==================== СОЗДАНИЕ КОММЕНТАРИЯ ====================
 
         comment = comments.create(
             incident_id=incident.id,
@@ -76,6 +87,7 @@ def main():
 
         print("\nСоздан комментарий:", comment.id, comment.body)
 
+        # ==================== ИЗМЕНЕНИЕ КОММЕНТАРИЯ ====================
 
         comments.update(
             comment=comment,
@@ -84,6 +96,7 @@ def main():
 
         print("Комментарий изменён:", comment.body)
 
+        # ==================== УДАЛЕНИЕ КОММЕНТАРИЯ ====================
 
         temporary_comment = comments.create(
             incident_id=incident.id,
@@ -112,11 +125,13 @@ def main():
 
     
 
+        # ==================== СОХРАНЕНИЕ ====================
 
         session.commit()
 
         print("\nВсе изменения сохранены в БД")
 
+        # ==================== ПРОСМОТР ИНЦИДЕНТА ====================
 
         print("\nКарточка инцидента:")
         print("Номер:", incident.number)
@@ -127,6 +142,7 @@ def main():
         print("Статус:", incident.status)
         print("Приоритет:", incident.priority)
 
+        # ==================== ПРОСМОТР ИСПОЛНИТЕЛЕЙ ====================
 
         print("\nИсполнители:")
 
@@ -137,12 +153,14 @@ def main():
                 assignment.is_lead,
             )
 
+        # ==================== ПРОСМОТР КОММЕНТАРИЕВ ====================
 
         print("\nКомментарии:")
 
         for item in comments.list_by_incident(incident.id):
             print(item.author.full_name, ":", item.body)
 
+        # ==================== ФИЛЬТРАЦИЯ ИНЦИДЕНТОВ ====================
 
         print("\nНовые инциденты по насосу Н-101:")
 
@@ -153,17 +171,50 @@ def main():
             print(item.number, ":", item.title)
 
 
+    # engineer_counts = (select( User.id.label("engineer_id"), User.full_name.label("engineer_name"), func.count(Incident.id).label("repair_count"),)
+    # .join(IncidentAssignee,
+    #       IncidentAssignee.user_id == User.id,
+    #       )
+    # .join(
+    #     Incident,
+    #     Incident.id == IncidentAssignee.incident_id,
+    # )
+    # .where(
+    #     Incident.equipment_id == "1",
+    #     Incident.status == "resolved",
+    # )
+    # .group_by(User.id,User.full_name)
+    # .subquery()
+    # )
     
+    # max_count = select(func.max(engineer_counts.c.repair_count)).scalar_subquery()
 
 
+    # statement = (select(engineer_counts.c.engineer_name,
+    #                    engineer_counts.c.repair_count,)
+    # .where(engineer_counts.c.repair_count == max_count)
+    # )
 
 
+    # engineer_counts = (session.query(User.id.label("engineer_id"), User.full_name.label("engineer_name"), func.count(Incident.id).label("repair_count"))
+    # .filter(
+    #     User.id == IncidentAssignee.user_id,
+    #     Incident.id == IncidentAssignee.incident_id,
+    #     Incident.equipment_id == 1,
+    #     Incident.status == "resolved",
+    # )
+    # .group_by(User.id, User.full_name).order_by(func.count(Incident.id).desc()).first()
+    # )
 
+    # Чтобы у сущности менялось состояние без group_by и order_by.
 
     
+    # print(engineer_counts.engineer_name, engineer_counts.repair_count)
 
                   
+    #result = session.execute(statement).all()
 
+    #print(result)
        
 
 

@@ -10,7 +10,7 @@ async def publish_event(event: dict) -> bool:
     connection = await aio_pika.connect(RABBITMQ_URL)
 
     async with connection:
-        channel = await connection.channel(publisher_confirms=True)
+        channel = await connection.channel(publisher_confirms=True, on_return_raises=True)
         queue = await channel.declare_queue(QUEUE_NAME, durable=True)
 
         message = aio_pika.Message(

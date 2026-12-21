@@ -8,6 +8,7 @@ class IncidentAssigneeRepository:
     def __init__(self, session: Session):
         self.session = session
 
+    # Назначение инженера на инцидент.
     def create(
         self,
         incident_id: int,
@@ -51,6 +52,7 @@ class IncidentAssigneeRepository:
 
         return assignment
 
+    # Поиск конкретного назначения.
     def get(
         self,
         incident_id: int,
@@ -61,6 +63,7 @@ class IncidentAssigneeRepository:
             (incident_id, user_id),
         )
 
+    # Получение назначений по инциденту.
     def list_by_incident(
         self,
         incident_id: int,
@@ -73,6 +76,7 @@ class IncidentAssigneeRepository:
 
         return list(self.session.scalars(statement))
 
+    # Получение назначений инженера.
     def list_by_user(
         self,
         user_id: int,
@@ -85,6 +89,7 @@ class IncidentAssigneeRepository:
 
         return list(self.session.scalars(statement))
 
+    # Снятие назначения.
     def delete(self, assignment: IncidentAssignee) -> None:
         incident = assignment.incident
 

@@ -8,6 +8,7 @@ class EquipmentRepository:
     def __init__(self, session: Session):
         self.session = session
 
+    # Создание оборудования.
     def create(
         self,
         inventory_number: str,
@@ -37,9 +38,11 @@ class EquipmentRepository:
 
         return equipment
 
+    # Поиск по идентификатору.
     def get_by_id(self, equipment_id: int) -> Equipment | None:
         return self.session.get(Equipment, equipment_id)
 
+    # Поиск по инвентарному номеру.
     def get_by_inventory_number(
         self,
         inventory_number: str,
@@ -50,11 +53,13 @@ class EquipmentRepository:
 
         return self.session.scalar(statement)
 
+    # Получение всего оборудования.
     def list_all(self) -> list[Equipment]:
         statement = select(Equipment).order_by(Equipment.id)
 
         return list(self.session.scalars(statement))
 
+    # Изменение оборудования.
     def update(
         self,
         equipment: Equipment,
@@ -77,6 +82,7 @@ class EquipmentRepository:
 
         return equipment
 
+    # Изменение признака эксплуатации.
     def set_active(
         self,
         equipment: Equipment,
@@ -88,6 +94,7 @@ class EquipmentRepository:
 
         return equipment
 
+    # Удаление оборудования.
     def delete(self, equipment: Equipment) -> None:
         self.session.delete(equipment)
         self.session.flush()
