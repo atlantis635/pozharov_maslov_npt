@@ -138,19 +138,24 @@ class Incident(Base):
 
 
 
+# ==================== СВЯЗИ ====================
 
+    # Автор инцидента.
     author: Mapped["User"] = relationship(
         back_populates="created_incidents",
     )
 
+    # Оборудование, связанное с инцидентом.
     equipment: Mapped["Equipment"] = relationship(
         back_populates="incidents",
     )
 
+    # Назначения инженеров на инцидент.
     assignments: Mapped[list["IncidentAssignee"]] = relationship(
         back_populates="incident",
     )
 
+    # Комментарии к инциденту.
     comments: Mapped[list["Comment"]] = relationship(
         back_populates="incident",
     )

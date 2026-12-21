@@ -1,3 +1,5 @@
+import os
+
 import grpc
 
 from incident_system.grpc_priority import priority_pb2, priority_pb2_grpc
@@ -18,7 +20,8 @@ def calculate_priority(
 
     print("API Service: отправка запроса в Priority Service")
 
-    with grpc.insecure_channel("localhost:50051") as channel:
+    address = os.getenv("GRPC_ADDRESS", "localhost:50051")
+    with grpc.insecure_channel(address) as channel:
         stub = priority_pb2_grpc.PriorityServiceStub(channel)
         response = stub.CalculatePriority(request, timeout=5)
 

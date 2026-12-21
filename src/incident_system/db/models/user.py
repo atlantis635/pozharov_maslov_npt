@@ -61,16 +61,20 @@ class User(Base):
 
 
 
+# ==================== СВЯЗИ ====================
 
    
+    # Инциденты, созданные пользователем.
     created_incidents: Mapped[list["Incident"]] = relationship(
         back_populates="author",
     )
 
+    # Назначения пользователя исполнителем.
     assignments: Mapped[list["IncidentAssignee"]] = relationship(
         back_populates="user",
     )
 
+    # Комментарии пользователя.
     comments: Mapped[list["Comment"]] = relationship(
         back_populates="author",
     )

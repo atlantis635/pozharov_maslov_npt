@@ -9,7 +9,8 @@ class Settings(BaseSettings):
 
     database_url: str
 
-    jwt_secret: str
+    # Настройки JWT. Значение можно переопределить в файле .env.
+    jwt_secret: str = "laboratory-work-2-secret-key-change-me-2026"
     jwt_expire_minutes: int = 60
 
 

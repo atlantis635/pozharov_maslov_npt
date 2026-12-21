@@ -34,11 +34,14 @@ class Comment(Base):
 
 
 
+# ==================== СВЯЗИ ====================
 
+    # Инцидент, к которому относится комментарий.
     incident: Mapped["Incident"] = relationship(
         back_populates="comments",
     )
 
+    # Автор комментария.
     author: Mapped["User"] = relationship(
         back_populates="comments",
     )

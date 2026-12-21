@@ -11,6 +11,7 @@ def main():
         users = UserRepository(session)
         equipment_repo = EquipmentRepository(session)
 
+        # ==================== ПОЛЬЗОВАТЕЛИ ====================
 
         user_data = [
             (
@@ -43,9 +44,8 @@ def main():
                     full_name=full_name,
                     role=role,
                 )
-            else:
-                user.password_hash = hash_password(password)
 
+        # ==================== ОБОРУДОВАНИЕ ====================
 
         equipment_data = [
             (
@@ -81,8 +81,10 @@ def main():
                     criticality=criticality,
                 )
 
+        # Сохранение всех добавленных записей.
         session.commit()
 
+        # ==================== ПРОВЕРКА РЕЗУЛЬТАТА ====================
 
         print("Пользователи:")
 

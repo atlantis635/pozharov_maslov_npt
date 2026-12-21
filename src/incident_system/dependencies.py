@@ -14,6 +14,7 @@ bearer_scheme = HTTPBearer()
 
 
 def get_session() -> Generator[Session, None, None]:
+    #print("!!!!!!!! " + name)
     with Session(engine) as session:
         yield session
         session.close()

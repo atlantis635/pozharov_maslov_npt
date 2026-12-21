@@ -49,7 +49,9 @@ class Equipment(Base):
 
 
 
+# ==================== СВЯЗИ ====================
 
+    # Инциденты, связанные с оборудованием.
     incidents: Mapped[list["Incident"]] = relationship(
         back_populates="equipment",
     )

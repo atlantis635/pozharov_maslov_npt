@@ -10,6 +10,7 @@ class IncidentRepository:
     def __init__(self, session: Session):
         self.session = session
 
+    # Создание инцидента.
     def create(
         self,
         number: str,
@@ -47,9 +48,11 @@ class IncidentRepository:
 
         return incident
 
+    # Поиск по идентификатору.
     def get_by_id(self, incident_id: int) -> Incident | None:
         return self.session.get(Incident, incident_id)
 
+    # Поиск по номеру.
     def get_by_number(self, number: str) -> Incident | None:
         statement = select(Incident).where(
             Incident.number == number
@@ -57,6 +60,7 @@ class IncidentRepository:
 
         return self.session.scalar(statement)
 
+    # Получение инцидентов с необязательными фильтрами.
     def list_all(
         self,
         status: str | None = None,
@@ -87,6 +91,7 @@ class IncidentRepository:
 
         return list(self.session.scalars(statement))
 
+    # Изменение названия и описания.
     def update(
         self,
         incident: Incident,
@@ -105,6 +110,7 @@ class IncidentRepository:
 
         return incident
 
+    # Удаление инцидента.
     def delete(self, incident: Incident) -> None:
         self.session.delete(incident)
         self.session.flush()
@@ -113,11 +119,13 @@ class IncidentRepository:
 
 
 
+    # Изменение статуса инцидента.
     def update_status(
         self,
         incident: Incident,
         new_status: str,
     ) -> Incident:
+        # Разрешённые переходы между состояниями инцидента.
         allowed_transitions = {
             "new": {"in_progress", "cancelled"},
             "in_progress": {"resolved", "cancelled"},
@@ -126,9 +134,11 @@ class IncidentRepository:
             "cancelled": set(),
         }
 
+        # Если статус не меняется, ничего делать не нужно.
         if new_status == incident.status:
             return incident
 
+        # Проверяем, существует ли такой статус вообще.
         all_statuses = {
             "new",
             "in_progress",
@@ -140,20 +150,25 @@ class IncidentRepository:
         if new_status not in all_statuses:
             raise ValueError(f"Недопустимый статус: {new_status}")
 
+        # Проверяем допустимость перехода из текущего состояния.
         if new_status not in allowed_transitions[incident.status]:
             raise ValueError(
                 f"Нельзя изменить статус "
                 f"с '{incident.status}' на '{new_status}'"
             )
 
+        # Устанавливаем новый статус ORM-объекту.
         incident.status = new_status
 
+        # Фиксируем время завершения ремонта.
         if new_status == "resolved":
             incident.resolved_at = datetime.now(timezone.utc)
 
+        # При закрытии также фиксируем время закрытия.
         elif new_status == "closed":
             incident.closed_at = datetime.now(timezone.utc)
 
+        # Отправляем UPDATE в БД, но не выполняем commit.
         self.session.flush()
 
         return incident
